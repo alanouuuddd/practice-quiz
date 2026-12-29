@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Strategic plan quiz</title>
+<meta name="claude:search" content="A practice quiz on a 2026-2028 strategic plan: vision, mission, values, pillars and objectives. The player picks one of four coloured answer tiles, sees why it is right, and can replay only the questions they missed. Teal and pink, in English and Arabic, with an optional timer. Similar to a Kahoot game or flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#005f7f;--deep:#00465e;--ink:#fff;--pink:#ffb3c0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Alexandria,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:1000px;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0}h2{font-size:clamp(20px,3.4vw,30px);line-height:1.35;margin:0;text-align:center;text-wrap:balance}
+p{margin:0}[lang=ar]{direction:rtl;display:block}h2 [lang=ar]+*,h2 *+[lang=ar]{margin-top:6px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:8px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.home{margin:auto 0;display:grid;gap:22px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;font-weight:600}
+.opt{background:var(--deep);padding:8px 16px}.opt[aria-pressed=true]{background:#fff;color:#00465e;font-weight:600}
+.go{background:var(--pink);color:#3a0a16;font-weight:700;padding:12px 24px}.go:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.top{justify-content:space-between}
+.bar{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.q{background:var(--deep);border-radius:12px;padding:clamp(20px,4vw,38px) 18px;flex:1 0 auto;display:grid;place-content:center}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:14px;min-height:84px;font-weight:600;color:#fff}
+.tiles svg{width:28px;height:28px;fill:currentColor}
+.tiles button:nth-child(1){background:#c4162f}.tiles button:nth-child(2){background:#1257b8}.tiles button:nth-child(3){background:#f2b91d;color:#241a00}.tiles button:nth-child(4){background:#1f7a24}
+.tiles.done button{cursor:default}.tiles.done .no{opacity:.38}.tiles.done .yes{outline:4px solid #fff}
+.why{background:#fff;color:#12303c;border-radius:12px;padding:16px;display:grid;gap:10px}.why b{font-size:19px}
+.miss{display:grid;gap:12px;padding:0;margin:0;list-style:none}.miss li{border-top:1px solid #ffffff55;padding-top:10px}.miss b{color:var(--pink)}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles button{min-height:62px;padding:10px 14px}.q{flex:0 0 auto}}
+</style></head><body><main id="app"></main>
+<script>
+{
+// Each question: q = [English, Arabic]; o = options, the first is right (tf: true/false, a = index of the right one); w = why.
+const T=[["True","صح"],["False","خطأ"]];
+const V={inn:["Innovation","الابتكار"],env:["Environmental Sustainability","الاستدامة البيئية"],pio:["Pioneering","الريادة"],gov:["Governance","الحوكمة"],par:["Partnership","الشراكة"],wel:["Well-Being","جودة الحياة"]};
+const P={op:["Operational Performance","محور الأداء التشغيلي"],cu:["Customers","محور العملاء"],pi:["Pioneering","محور الريادة"],le:["Learning and Growth","محور التعلم والنمو"]};
+const n=x=>[x,x];
+const Q=[
+{q:["Which years does the strategic plan cover?","ما الفترة التي تغطيها الخطة الاستراتيجية؟"],o:["2026 – 2028","2025 – 2027","2026 – 2030","2027 – 2029"].map(n),w:["The plan covers three years, 2026 to 2028.","تغطي الخطة ثلاث سنوات، من 2026 إلى 2028."]},
+{q:["Which sentence is the vision?","أي عبارة هي الرؤية؟"],o:[["Delivering an exceptional travel experience and leading in service excellence","تجربة سفر استثنائية، والريادة في تقديم الخدمات"],["We manage our operations according to the highest standards of excellence and innovation","نُدير عملياتنا وفق أعلى معايير التميز والابتكار"],["Empowering competencies and strengthening institutional culture","تمكين الكفاءات وتعزيز الثقافة المؤسسية"],["Enhancing the Airport competitiveness","تعزيز تنافسية المطار"]],w:["The vision is the short sentence about the result. “We manage our operations” opens the mission.","الرؤية هي العبارة القصيرة التي تصف النتيجة. أما «نُدير عملياتنا» فهي بداية الرسالة."]},
+{q:["The mission says we ensure services that are…","تنص الرسالة على ضمان تقديم خدمات…"],o:[["Reliable and safe","موثوقة وآمنة"],["Fast and affordable","سريعة ومنخفضة التكلفة"],["Smart and digital","ذكية ورقمية"],["Modern and luxurious","حديثة وفاخرة"]],w:["“…to ensure reliable and safe services for all travelers.”","«لضمان تقديم خدمات موثوقة وآمنة لجميع المسافرين»."]},
+{q:["In the mission, operations are managed to the highest standards of…","في الرسالة، تُدار العمليات وفق أعلى معايير…"],o:[["Excellence and innovation","التميز والابتكار"],["Integrity and transparency","النزاهة والشفافية"],["Quality and speed","الجودة والسرعة"],["Safety and security","السلامة والأمن"]],w:["Excellence and innovation. Integrity and transparency belong to the Governance value.","التميز والابتكار. أما النزاهة والشفافية فهما ضمن قيمة الحوكمة."]},
+{q:["In the mission, who do we strengthen collaboration with?","في الرسالة، مع من يتم تعزيز التعاون؟"],o:[["Our strategic partners","شركائنا الاستراتيجيين"],["Our competitors","المنافسين"],["Our employees","الموظفين"],["The media","وسائل الإعلام"]],w:["“…by strengthening collaboration with our strategic partners to enhance the travel experience.”","«من خلال تعزيز التعاون مع شركائنا الاستراتيجيين لتحسين تجربة السفر»."]},
+{q:["How many values does SAA have?","كم عدد القيم المؤسسية؟"],o:["6","4","5","8"].map(n),w:["Six values. Four is the number of pillars.","ست قيم. أما الأربعة فهي عدد المحاور."]},
+{q:["Which of these is NOT one of the SAA values?","أي مما يلي ليس من القيم المؤسسية؟"],o:[["Customers","العملاء"],V.par,V.gov,V.wel],w:["Customers is pillar 2, not a value.","العملاء هو المحور الثاني، وليس قيمة."]},
+{q:["Which value is about integrity and transparency?","أي قيمة تعزز النزاهة والشفافية؟"],o:[V.gov,V.pio,V.par,V.inn],w:["Governance: complying with laws and regulations, with integrity and transparency.","الحوكمة: الالتزام بالقوانين واللوائح بما يعزز النزاهة والشفافية."]},
+{q:["Which value mentions advanced technologies and institutional competitiveness?","أي قيمة تذكر أحدث التقنيات والتنافسية المؤسسية؟"],o:[V.inn,V.pio,V.env,V.par],w:["Innovation. It aims at service quality and institutional competitiveness.","الابتكار، وهدفه تجربة استثنائية للمتعاملين وتعزيز التنافسية المؤسسية."]},
+{q:["Which value is about using resources efficiently?","أي قيمة تتعلق بكفاءة استخدام الموارد؟"],o:[V.env,V.gov,V.inn,V.pio],w:["Environmental Sustainability: less environmental impact and better resource efficiency.","الاستدامة البيئية: تقليل الأثر البيئي وتعزيز كفاءة استخدام الموارد."]},
+{q:["“Driving excellence in performance and service delivery” describes which value?","«السعي لتحقيق التميز في الأداء» وصف لأي قيمة؟"],o:[V.pio,V.inn,V.gov,V.wel],w:["Pioneering. The clue is excellence through high-quality standards.","الريادة. الدليل هو التميز وتقديم خدمات عالية الجودة."]},
+{q:["Which value is about a positive, healthy and supportive work environment?","أي قيمة تتعلق ببيئة عمل صحية ورفاهية الموظفين؟"],o:[V.wel,V.par,V.env,V.gov],w:["Well-Being. The Arabic text also includes customer satisfaction.","جودة الحياة. ويشمل النص العربي رضا المتعاملين أيضاً."]},
+{q:["The Partnership value is about building partnerships that are…","تركز قيمة الشراكة على بناء علاقات استراتيجية…"],o:[["Local and international","محلية وعالمية"],["Local only","محلية فقط"],["International only","عالمية فقط"],["Between departments only","بين الإدارات فقط"]],w:["Local and international, based on collaboration, to achieve shared goals.","محلية وعالمية، قائمة على التعاون والتكامل، لتحقيق الأهداف المشتركة."]},
+{q:["How many strategic pillars are there?","كم عدد المحاور الاستراتيجية؟"],o:["4","3","5","6"].map(n),w:["Four: Operational Performance, Customers, Pioneering, Learning and Growth.","أربعة: الأداء التشغيلي، العملاء، الريادة، التعلم والنمو."]},
+{q:["How many objectives are there in total under the 4 pillars?","كم العدد الإجمالي للأهداف ضمن المحاور الأربعة؟"],o:["6","4","8","5"].map(n),w:["Six objectives. Operational Performance has 2, Customers 1, Pioneering 2, Learning and Growth 1.","ستة أهداف: الأداء التشغيلي هدفان، العملاء هدف واحد، الريادة هدفان، التعلم والنمو هدف واحد."]},
+{q:["Which is pillar number 1?","ما هو المحور الأول؟"],o:[P.op,P.cu,P.pi,P.le],w:["The order is Operational Performance, Customers, Pioneering, Learning and Growth.","الترتيب: الأداء التشغيلي، العملاء، الريادة، التعلم والنمو."]},
+{q:["Which is pillar number 4?","ما هو المحور الرابع؟"],o:[P.le,P.pi,P.cu,P.op],w:["Learning and Growth comes last.","التعلم والنمو هو المحور الأخير."]},
+{q:["Cost optimization and revenue growth belong to which pillar?","ترشيد النفقات وتنمية الإيرادات ضمن أي محور؟"],o:[P.pi,P.op,P.le,P.cu],w:["Pioneering. There is no separate finance pillar, so this one is easy to miss.","محور الريادة. لا يوجد محور مالي مستقل، لذلك يسهل الخطأ هنا."]},
+{q:["“Compliance with specifications and standards” belongs to which pillar?","«الامتثال للمواصفات والمعايير» ضمن أي محور؟"],o:[P.op,P.le,P.pi,P.cu],w:["Operational Performance. Compliance with laws and regulations is the Governance value.","الأداء التشغيلي. أما الالتزام بالقوانين واللوائح فهو ضمن قيمة الحوكمة."]},
+{q:["Which objective belongs to Learning and Growth?","أي هدف يتبع محور التعلم والنمو؟"],o:[["Empowering competencies and strengthening institutional culture","تمكين الكفاءات وتعزيز الثقافة المؤسسية"],["Enhancing the Airport competitiveness","تعزيز تنافسية المطار"],["Enhancing an exceptional travel experience for customers","تعزيز تجربة سفر استثنائية للمتعاملين"],["Enhancing the efficiency of operational processes and services","تعزيز كفاءة العمليات التشغيلية والخدمات"]],w:["People and culture are Learning and Growth.","الكفاءات والثقافة المؤسسية ضمن محور التعلم والنمو."]},
+{q:["“Enhancing the Airport competitiveness” belongs to which pillar?","«تعزيز تنافسية المطار» ضمن أي محور؟"],o:[P.pi,P.cu,P.op,P.le],w:["Pioneering, together with financial efficiency.","محور الريادة، إلى جانب الكفاءة المالية."]},
+{q:["What is the objective of the Customers pillar?","ما هدف محور العملاء؟"],o:[["Enhancing an exceptional travel experience for customers","تعزيز تجربة سفر استثنائية للمتعاملين"],["Enhancing the efficiency of operational processes and services","تعزيز كفاءة العمليات التشغيلية والخدمات"],["Enhancing the Airport competitiveness","تعزيز تنافسية المطار"],["Ensuring sustainable compliance with specifications and standards","ضمان استدامة الامتثال للمواصفات والمعايير"]],w:["It is this pillar's only objective, and it echoes the vision.","هو الهدف الوحيد لهذا المحور، ويشبه عبارة الرؤية."]},
+{q:["Which name is both a value and a strategic pillar?","ما الاسم الذي يظهر كقيمة وكمحور استراتيجي معاً؟"],o:[V.pio,V.inn,V.gov,V.par],w:["Pioneering appears twice: as a value and as pillar 3.","تظهر الريادة مرتين: كقيمة، وكمحور ثالث."]},
+{q:["True or false: Innovation is one of the four strategic pillars.","صح أم خطأ: الابتكار أحد المحاور الاستراتيجية الأربعة."],o:T,tf:1,a:1,w:["False. Innovation is a value.","خطأ. الابتكار قيمة وليس محوراً."]}
+];
+const pool=()=>[...Q.keys()];
+const shapes=['<path d="M14 3 27 26H1z"/>','<path d="M14 1 27 14 14 27 1 14z"/>','<circle cx="14" cy="14" r="12"/>','<path d="M3 3h22v22H3z"/>'];
+const app=document.getElementById('app');
+let mem={lang:'both',secs:0,missed:[]};
+try{mem={...mem,...JSON.parse(localStorage.getItem('plan-quiz')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('plan-quiz',JSON.stringify(mem))}catch(e){}};
+let g=null,tick=0; // g: the round being played
+const t=p=>p[0]===p[1]?p[0]:(mem.lang!=='ar'?`<span lang="en" style="display:block">${p[0]}</span>`:'')+(mem.lang!=='en'?`<span lang="ar">${p[1]}</span>`:'');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const right=i=>Q[i].tf?Q[i].a:0;
+const focus=s=>app.querySelector(s)?.focus();
+function start(ids){g={ids,at:0,score:0,ok:0,wrong:[],order:[],pick:null,left:0};ask()}
+function ask(){const q=Q[g.ids[g.at]],k=q.o.map((_,i)=>i);g.order=q.tf?k:mix(k);g.pick=null;g.left=mem.secs;draw();clock()}
+function clock(){clearInterval(tick);if(!mem.secs||!g||g.pick!==null||g.end)return;const end=Date.now()+g.left*1000;
+ tick=setInterval(()=>{g.left=Math.max(0,(end-Date.now())/1000);const b=document.getElementById('time');if(b)b.style.width=g.left/mem.secs*100+'%';if(!g.left)answer(-1)},200)}
+function answer(i){if(!g||g.end||g.pick!==null)return;clearInterval(tick);g.pick=i;const id=g.ids[g.at];
+ if(i===right(id)){g.ok++;g.score+=mem.secs?Math.round(500+500*g.left/mem.secs):1000;mem.missed=mem.missed.filter(x=>x!==id)}
+ else{g.wrong.push(id);if(!mem.missed.includes(id))mem.missed.push(id)}
+ save();draw();focus('#next')}
+function next(){g.at++;if(g.at<g.ids.length)ask();else{g.end=true;draw()}}
+function home(){clearInterval(tick);g=null;draw()}
+const pick=(id,label,items,cur)=>`<fieldset><legend>${label}</legend>${items.map(([v,x])=>`<button class="opt" id="${id}-${v}" data-set="${id}" data-v="${v}" aria-pressed="${v==cur}">${x}</button>`).join('')}</fieldset>`;
+const starts=()=>{const m=pool().filter(i=>mem.missed.includes(i)).length;return `<div class="row"><button class="go" id="r10">10 quick questions</button><button class="go" id="all">All ${pool().length} questions</button><button class="go" id="miss" ${m?'':'disabled'}>Only my mistakes (${m})</button></div>`};
+function draw(){
+ if(!g){app.innerHTML=`<div class="home"><div><h1>Strategic plan quiz</h1><p style="margin-top:10px">Vision, mission, 6 values, 4 pillars and 6 objectives, 2026 to 2028.</p></div>${pick('lang','Language',[['both','English + العربية'],['en','English'],['ar','العربية']],mem.lang)}${pick('secs','Timer',[[0,'No timer'],[30,'30 seconds'],[15,'15 seconds']],mem.secs)}${starts()}</div>`;return}
+ if(g.end){app.innerHTML=`<div class="home"><div><h1>${g.ok} of ${g.ids.length} right</h1><p style="margin-top:10px">${g.score.toLocaleString('en')} points. ${g.wrong.length?'Look at these once more:':'Nothing to repeat from this round.'}</p></div>${g.wrong.length?`<ul class="miss">${g.wrong.map(i=>`<li>${t(Q[i].q)}<b>${t(Q[i].o[right(i)])}</b></li>`).join('')}</ul>`:''}${starts()}<div><button class="opt" id="home">Settings</button></div></div>`;scrollTo(0,0);return}
+ const id=g.ids[g.at],q=Q[id],d=g.pick!==null,r=right(id);
+ app.innerHTML=`<div class="row top"><span>Question ${g.at+1} of ${g.ids.length}</span><span>${g.score.toLocaleString('en')} points</span><button class="opt" id="home">Stop</button></div>
+ ${mem.secs?`<div class="bar" role="presentation"><i id="time" style="width:${g.left/mem.secs*100}%"></i></div>`:''}
+ <div class="q"><h2>${t(q.q)}</h2></div>
+ ${d?`<div class="why" role="status"><b>${g.pick===r?'Correct':g.pick<0?'Time is up':'Not this one'}</b><div>${t(q.w)}</div><div><button class="go" id="next">${g.at+1<g.ids.length?'Next question':'See my result'}</button></div></div>`:''}
+ <div class="tiles ${d?'done':''}">${g.order.map((o,i)=>`<button id="t${i}" data-o="${o}" ${d?'disabled':''} class="${d?(o===r?'yes':'no'):''}"><svg viewBox="0 0 28 28" aria-hidden="true">${shapes[i]}</svg><span>${t(q.o[o])}</span><span>${d&&o===r?'✓':d&&o===g.pick?'✗':''}</span></button>`).join('')}</div>`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.set){mem[b.dataset.set]=b.dataset.set!=='lang'?+b.dataset.v:b.dataset.v;save();draw();focus('#'+b.id)}
+ else if(b.dataset.o)answer(+b.dataset.o);
+ else if(b.id==='r10')start(mix(pool()).slice(0,10));
+ else if(b.id==='all')start(mix(pool()));
+ else if(b.id==='miss')start(mix(pool().filter(i=>mem.missed.includes(i))));
+ else if(b.id==='next')next();else if(b.id==='home')home()});
+addEventListener('keydown',e=>{const i='1234'.indexOf(e.key);if(g&&!g.end&&g.pick===null&&i>=0&&g.order[i]!==undefined)answer(g.order[i])});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));
+const boot=d=>{if(d?.g&&d.g.ids.every(i=>Q[i]))g=d.g;draw();clock()};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script></body></html>
